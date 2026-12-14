@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10182f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>تحدي العقل</title>
+<style>
+:root{--bg:#10182f;--panel:#1b2745;--panel2:#243456;--gold:#ffd166;--cyan:#59d6d1;--white:#f6f7fb;--muted:#b9c4da;--pink:#ff8fab}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#26395e 0,#10182f 55%);font-family:Tahoma,Arial,sans-serif;color:var(--white);min-height:100vh}
+.wrap{max-width:520px;margin:auto;padding:18px 16px 30px}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px}
+.brand{font-size:25px;font-weight:900;color:var(--gold)}.coins{background:#263656;border:1px solid #53698e;border-radius:22px;padding:9px 13px;color:var(--gold);font-weight:bold}
+.card{background:linear-gradient(145deg,#1e2d4e,#18233e);border:1px solid #35496d;border-radius:22px;padding:20px;box-shadow:0 14px 35px #0005}
+.center{text-align:center}.eyebrow{color:var(--cyan);font-size:13px;margin-bottom:8px}.hero{font-size:35px;margin:12px 0}.sub{color:var(--muted);line-height:1.8;font-size:14px}
+button{font:inherit;border:0;border-radius:14px;padding:14px 16px;cursor:pointer;font-weight:bold}
+.primary{background:linear-gradient(90deg,#ffd166,#ffb84d);color:#17213a;width:100%;margin-top:16px}
+.secondary{background:#2b3d60;color:var(--white);border:1px solid #496087}
+.row{display:flex;gap:10px;margin-top:12px}.row button{flex:1}
+.progress{height:8px;background:#0f1830;border-radius:20px;overflow:hidden;margin:12px 0 18px}.bar{height:100%;background:linear-gradient(90deg,var(--cyan),#8ce6a8);width:0}
+.qtype{display:inline-block;background:#2a4265;color:var(--cyan);border-radius:20px;padding:6px 11px;font-size:12px;margin-bottom:12px}
+.question{font-size:23px;line-height:1.6;font-weight:bold;margin:12px 0 20px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opt{background:#2a3b5e;color:white;border:1px solid #496087;min-height:58px;font-size:18px}.opt:active{transform:scale(.98)}.opt.correct{background:#1d684e;border-color:#52d6a0}.opt.wrong{background:#793b50;border-color:#ff8fab}
+.feedback{min-height:28px;text-align:center;color:var(--gold);margin-top:13px;font-weight:bold}
+.small{font-size:12px;color:var(--muted);text-align:center;margin-top:16px}
+.hidden{display:none!important}.levelgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:15px}.level{padding:13px 5px;background:#2a3b5e;color:white;border:1px solid #496087}.level.done{border-color:var(--cyan);color:var(--cyan)}
+.footer{color:#7f91b2;text-align:center;font-size:11px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">🧠 تحدي العقل</div><div class="coins">🪙 <span id="coins">30</span></div></div>
+
+  <section id="home" class="card center">
+    <div class="eyebrow">فكّر • لاحظ • اكتشف</div>
+    <div class="hero">✨ اختبر ذكاءك!</div>
+    <p class="sub">مجموعة متنوعة من الألغاز: أرقام، ملاحظة، منطق وأسئلة سريعة. اجمع النجوم والعملات وافتح المراحل واحدة تلو الأخرى.</p>
+    <button class="primary" onclick="startGame()">ابدأ اللعب</button>
+    <div class="row"><button class="secondary" onclick="showLevels()">المراحل</button><button class="secondary" onclick="daily()">تحدي اليوم</button></div>
+    <p class="small">نسخة تجريبية أولى • تعمل دون إنترنت</p>
+  </section>
+
+  <section id="game" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span id="stage">المرحلة 1</span><span id="counter">1 / 12</span></div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="center"><span class="qtype" id="type"></span><div class="question" id="question"></div></div>
+    <div id="options" class="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="row"><button class="secondary" onclick="hint()">💡 تلميح (10 🪙)</button><button class="secondary" onclick="goHome()">الرئيسية</button></div>
+  </section>
+
+  <section id="levels" class="card hidden">
+    <h2 class="center">📚 المراحل</h2><p class="sub center">كل إجابة صحيحة تفتح لك الطريق للمرحلة التالية.</p>
+    <div class="levelgrid" id="levelgrid"></div>
+    <button class="primary" onclick="goHome()">رجوع</button>
+  </section>
+  <section id="result" class="card center hidden">
+    <div class="hero">🏆 أحسنت!</div><h2 id="resulttitle">أنهيت التحدي</h2><p class="sub" id="resulttext"></p>
+    <button class="primary" onclick="startGame()">العب مرة أخرى</button><button class="secondary" style="width:100%;margin-top:10px" onclick="goHome()">الرئيسية</button>
+  </section>
+  <div class="footer">تحدي العقل © النسخة التجريبية 1.0</div>
+</div>
+<script>
+const puzzles = [
+ {t:"ألغاز أرقام",q:"ما الرقم التالي في السلسلة؟<br>2 ، 4 ، 8 ، 16 ، ؟",o:["18","24","32","30"],a:2,h:"كل رقم يساوي ضعف الرقم السابق."},
+ {t:"قوة الملاحظة",q:"أي كلمة مختلفة عن الباقي؟",o:["تفاحة","موز","جزر","عنب"],a:2,h:"ثلاثة اختيارات فواكه، وواحد خضار."},
+ {t:"منطق",q:"إذا كان اليوم الثلاثاء، فما اليوم بعد 3 أيام؟",o:["الخميس","الجمعة","السبت","الأحد"],a:1,h:"ابدأ من الثلاثاء وعدّ ثلاثة أيام."},
+ {t:"حساب سريع",q:"معك 5 جنيهات، وأخذت 3 جنيهات من صديقك. كم أصبح معك؟",o:["5","3","8","2"],a:2,h:"اجمع ما معك بما أخذته."},
+ {t:"ألغاز أشكال",q:"كم ضلعًا للشكل السداسي؟",o:["5","6","7","8"],a:1,h:"اسمه يدل على عدد أضلاعه."},
+ {t:"معلومات عامة",q:"أي كوكب يُعرف بالكوكب الأحمر؟",o:["الزهرة","المريخ","زحل","عطارد"],a:1,h:"لونه يميل إلى الأحمر."},
+ {t:"تفكير خارج الصندوق",q:"شيء له أسنان ولا يعض، ما هو؟",o:["المشط","الأسد","المفتاح","الكتاب"],a:0,h:"نستخدمه لترتيب الشعر."},
+ {t:"ألغاز أرقام",q:"ما العدد الناقص؟<br>3 ، 6 ، 9 ، ؟ ، 15",o:["10","11","12","13"],a:2,h:"أضف 3 في كل مرة."},
+ {t:"قوة الملاحظة",q:"كم حرفًا في كلمة (مدرسة)؟",o:["4","5","6","7"],a:1,h:"عدّ الحروف المكتوبة: م د ر س ة."},
+ {t:"منطق",q:"أحمد أطول من علي، وعلي أطول من سامي. من الأقصر؟",o:["أحمد","علي","سامي","لا يمكن معرفة ذلك"],a:2,h:"رتّبهم من الأطول إلى الأقصر."},
+ {t:"حساب سريع",q:"ما نصف العدد 50 زائد 10؟",o:["15","25","35","30"],a:2,h:"نصف 50 هو 25، ثم أضف 10."},
+ {t:"لغز أخير",q:"كلما أخذت منه كبر. ما هو؟",o:["الحفرة","العمر","الكتاب","الظل"],a:0,h:"قد تحفر في الأرض وتأخذ منها التراب."}
+];
+let index=0, coins=Number(localStorage.brainCoins||30), completed=Number(localStorage.brainCompleted||0), answered=false, hintUsed=false;
+const $=id=>document.getElementById(id);
+function updateCoins(){$("coins").textContent=coins;localStorage.brainCoins=coins}
+function screen(id){["home","game","levels","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function goHome(){screen("home")}
+function startGame(){index=Math.min(completed,puzzles.length-1);if(completed>=puzzles.length)index=0;loadPuzzle();screen("game")}
+function loadPuzzle(){
+ answered=false;hintUsed=false;let p=puzzles[index];
+ $("stage").textContent="المرحلة "+(index+1);$("counter").textContent=(index+1)+" / "+puzzles.length;
+ $("bar").style.width=(index/puzzles.length*100)+"%";$("type").textContent=p.t;$("question").innerHTML=p.q;$("feedback").textContent="";
+ $("options").innerHTML="";
+ p.o.forEach((v,i)=>{let b=document.createElement("button");b.className="opt";b.textContent=v;b.onclick=()=>answer(i,b);$("options").appendChild(b)});
+}
+function answer(i,button){
+ if(answered)return;answered=true;let p=puzzles[index];
+ if(i===p.a){button.classList.add("correct");$("feedback").textContent="إجابة صحيحة! +5 عملات ⭐";coins+=5;completed=Math.max(completed,index+1);localStorage.brainCompleted=completed;updateCoins();}
+ else{button.classList.add("wrong");$("feedback").textContent="مش هي دي! الإجابة: "+p.o[p.a];[...$("options").children][p.a].classList.add("correct")}
+ [...$("options").children].forEach(b=>b.disabled=true);
+ let next=document.createElement("button");next.className="primary";next.textContent=index===puzzles.length-1?"عرض النتيجة":"المرحلة التالية";next.onclick=()=>{if(index===puzzles.length-1){$("resulttitle").textContent="أنهيت "+puzzles.length+" لغزًا";$("resulttext").textContent="رصيدك الحالي "+coins+" عملة. استمر في تدريب عقلك!";screen("result")}else{index++;loadPuzzle()}};$("options").appendChild(next);next.style.gridColumn="1 / -1";
+}
+function hint(){if(answered)return;if(hintUsed){$("feedback").textContent=puzzles[index].h;return}if(coins<10){$("feedback").textContent="رصيدك لا يكفي للتلميح.";return}coins-=10;updateCoins();hintUsed=true;$("feedback").textContent="💡 "+puzzles[index].h}
+function showLevels(){let g=$("levelgrid");g.innerHTML="";puzzles.forEach((p,i)=>{let b=document.createElement("button");b.className="level"+(i<completed?" done":"");b.textContent=(i+1)+(i<completed?" ✓":" 🔒");b.onclick=()=>{if(i<=completed){index=i;loadPuzzle();screen("game")}else alert("أكمل المرحلة السابقة أولًا.")};g.appendChild(b)});screen("levels")}
+function daily(){index=(new Date().getDate()+new Date().getMonth())%puzzles.length;loadPuzzle();$("stage").textContent="تحدي اليوم";screen("game")}
+updateCoins();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(err => console.log("SW:", err));
+  });
+}
+</script>
+</body></html>
